@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Suivi financier — Princilia</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif;}
+body{background:#F1EFF8;min-height:100vh;}
+.wrap{padding:1rem;max-width:480px;margin:0 auto;}
+.hero{background:linear-gradient(135deg,#534AB7 0%,#3A7CA5 100%);border-radius:16px;padding:1.25rem 1.25rem 1rem;margin-bottom:1rem;color:#fff;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-30px;right:-30px;width:120px;height:120px;background:rgba(255,255,255,.08);border-radius:50%;}
+.hero::after{content:'';position:absolute;bottom:-20px;right:40px;width:80px;height:80px;background:rgba(255,255,255,.06);border-radius:50%;}
+.hero-name{font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;opacity:.7;margin-bottom:4px;}
+.hero-title{font-size:13px;opacity:.6;margin-top:2px;}
+.hero-sal{font-size:36px;font-weight:500;margin:4px 0 0;}
+.cards3{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1rem;}
+.card{background:#fff;border-radius:12px;padding:12px 14px;}
+.card.full{grid-column:1/-1;}
+.card .lbl{font-size:10px;font-weight:500;color:#666;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px;}
+.card .val{font-size:20px;font-weight:500;color:#111;}
+.card .sub{font-size:10px;color:#999;margin-top:2px;}
+.card.accent-g{border-top:3px solid #2D6A4F;}
+.card.accent-r{border-top:3px solid #E24B4A;}
+.card.accent-b{border-top:3px solid #3A7CA5;}
+.section{font-size:10px;font-weight:500;color:#666;letter-spacing:.1em;text-transform:uppercase;margin:1rem 0 .6rem;}
+.gauge-row{margin-bottom:12px;}
+.gauge-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;}
+.gauge-name{font-size:13px;color:#111;}
+.gauge-pct{font-size:13px;font-weight:500;}
+.gauge-track{height:8px;background:#E8E4F8;border-radius:999px;overflow:hidden;}
+.gauge-fill{height:100%;border-radius:999px;transition:width .4s ease;}
+.gauge-target{font-size:10px;color:#999;margin-top:3px;}
+.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1rem;}
+.chart-box{background:#fff;border-radius:12px;padding:12px;}
+.chart-box .chart-lbl{font-size:10px;font-weight:500;color:#666;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px;}
+.input-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1rem;}
+.irow{display:flex;flex-direction:column;gap:4px;}
+.irow label{font-size:10px;font-weight:500;color:#666;text-transform:uppercase;letter-spacing:.06em;}
+.irow input{background:#fff;border:1px solid #ddd;border-radius:10px;padding:8px 10px;font-size:15px;font-weight:500;color:#111;width:100%;}
+.charges-list{background:#fff;border-radius:12px;overflow:hidden;margin-bottom:1rem;}
+.charge-item{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid #f0f0f0;}
+.charge-item:last-child{border-bottom:none;}
+.charge-item .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.charge-item label{font-size:13px;color:#111;flex:1;}
+.charge-item input{width:80px;text-align:right;background:#F1EFF8;border:1px solid #ddd;border-radius:8px;padding:5px 8px;font-size:13px;font-weight:500;color:#534AB7;}
+.epargne-box{background:#fff;border-radius:12px;overflow:hidden;margin-bottom:1rem;}
+.ep-row{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;border-bottom:1px solid #f0f0f0;font-size:13px;color:#111;}
+.ep-row:last-child{border-bottom:none;}
+.ep-row .ep-val{font-weight:500;color:#534AB7;}
+.ep-total{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#F1EFF8;border-top:1px solid #ddd;font-size:14px;font-weight:500;color:#111;}
+.ep-total .ep-total-v{color:#534AB7;font-size:16px;}
+.pie-legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.pie-leg-item{display:flex;align-items:center;gap:4px;font-size:10px;color:#666;}
+.dot-lg{width:9px;height:9px;border-radius:3px;flex-shrink:0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hero">
+  <p class="hero-name">Suivi financier</p>
+  <p class="hero-title">Princilia</p>
+  <p class="hero-sal" id="hero-sal">1 225,00€</p>
+  <p class="hero-title" style="font-size:12px;margin-top:4px;opacity:.55;">salaire net mensuel</p>
+</div>
+
+<div class="cards3" id="cards"></div>
+
+<p class="section">Santé financière</p>
+<div id="gauges"></div>
+
+<div class="chart-row">
+  <div class="chart-box">
+    <p class="chart-lbl">Répartition</p>
+    <div style="position:relative;height:130px;"><canvas id="pie"></canvas></div>
+    <div class="pie-legend" id="pie-legend"></div>
+  </div>
+  <div class="chart-box">
+    <p class="chart-lbl">Épargne / mois</p>
+    <div style="position:relative;height:130px;"><canvas id="bar"></canvas></div>
+  </div>
+</div>
+
+<p class="section">Modifier les valeurs</p>
+<div class="input-grid">
+  <div class="irow"><label>Salaire net</label><input type="number" id="salaire" value="1225" step="10"></div>
+  <div class="irow"><label>Épargne / mois</label><input type="number" id="epargne" value="340" step="10"></div>
+</div>
+
+<p class="section">Charges fixes</p>
+<div class="charges-list" id="charges-list"></div>
+
+<p class="section">Épargne projetée (6 mois)</p>
+<div class="epargne-box">
+  <div id="ep-rows"></div>
+  <div class="ep-total"><span>Total projeté</span><span class="ep-total-v" id="ep-total">—</span></div>
+</div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const DOT_COLORS=['#534AB7','#3A7CA5','#2D6A4F','#B5832A','#D4537E','#D85A30'];
+const PIE_COLORS=['#534AB7','#5DA0C8','#9FE1CB'];
+const MOIS=['Avril','Mai','Juin','Juillet','Août','Sept.'];
+const chargesData=[
+  {label:'Maison',val:334},
+  {label:'Imagine R',val:42.7},
+  {label:'Salle de sport',val:24.99},
+  {label:'TGV Max',val:79},
+  {label:'Internet',val:14.99},
+  {label:'Mova',val:125},
+];
+
+let pieChart,barChart;
+
+function fmt(v){return v.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+'€';}
+function pct(v){return (v*100).toFixed(1)+'%';}
+
+function getValues(){
+  const salaire=parseFloat(document.getElementById('salaire').value)||0;
+  const epargne=parseFloat(document.getElementById('epargne').value)||0;
+  let charges=0;
+  document.querySelectorAll('.charge-input').forEach(el=>{charges+=parseFloat(el.value)||0;});
+  const resteVivre=salaire-charges-epargne;
+  return{salaire,epargne,charges,resteVivre};
+}
+
+function buildChargesList(){
+  const list=document.getElementById('charges-list');
+  list.innerHTML='';
+  chargesData.forEach((c,i)=>{
+    const row=document.createElement('div');
+    row.className='charge-item';
+    row.innerHTML=`<span class="dot" style="background:${DOT_COLORS[i%DOT_COLORS.length]}"></span><label>${c.label}</label><input class="charge-input" type="number" step="0.01" value="${c.val}">`;
+    list.appendChild(row);
+  });
+  list.querySelectorAll('input').forEach(el=>el.addEventListener('input',update));
+}
+
+function buildEpargne(){
+  const ep=parseFloat(document.getElementById('epargne').value)||0;
+  let total=0;
+  const rows=document.getElementById('ep-rows');
+  rows.innerHTML='';
+  MOIS.forEach(m=>{
+    total+=ep;
+    const d=document.createElement('div');
+    d.className='ep-row';
+    d.innerHTML=`<span>${m}</span><span class="ep-val">${fmt(ep)}</span>`;
+    rows.appendChild(d);
+  });
+  document.getElementById('ep-total').textContent=fmt(total);
+}
+
+function buildCards(d){
+  const s=d.salaire||1;
+  const defs=[
+    {lbl:'Charges fixes',val:fmt(d.charges),sub:pct(d.charges/s)+' du salaire',cls:'accent-r'},
+    {lbl:'Reste pour vivre',val:fmt(d.resteVivre),sub:pct(Math.max(d.resteVivre,0)/s)+' du salaire',cls:'accent-g'},
+    {lbl:'Épargne mensuelle',val:fmt(d.epargne),sub:'Objectif ≥ 20%',cls:'accent-b full'},
+  ];
+  document.getElementById('cards').innerHTML=defs.map(c=>`
+    <div class="card ${c.cls}">
+      <div class="lbl">${c.lbl}</div>
+      <div class="val">${c.val}</div>
+      <div class="sub">${c.sub}</div>
+    </div>`).join('');
+}
+
+function buildGauges(d){
+  const s=d.salaire||1;
+  const gauges=[
+    {name:'Charges / salaire',val:d.charges/s,target:'Objectif < 55%',limit:0.55,lower:true,colors:['#2D6A4F','#E24B4A']},
+    {name:'Épargne / salaire',val:d.epargne/s,target:'Objectif ≥ 20%',limit:0.20,lower:false,colors:['#534AB7','#E24B4A']},
+    {name:'Reste pour vivre / salaire',val:d.resteVivre/s,target:'Objectif ≥ 25%',limit:0.25,lower:false,colors:['#3A7CA5','#E24B4A']},
+  ];
+  document.getElementById('gauges').innerHTML=gauges.map(g=>{
+    const w=Math.min(Math.max(g.val,0),1)*100;
+    const ok=g.lower?g.val<=g.limit:g.val>=g.limit;
+    const fill=ok?g.colors[0]:g.colors[1];
+    return`<div class="gauge-row">
+      <div class="gauge-header">
+        <span class="gauge-name">${g.name}</span>
+        <span class="gauge-pct" style="color:${fill}">${pct(g.val)}</span>
+      </div>
+      <div class="gauge-track"><div class="gauge-fill" style="width:${w}%;background:${fill};"></div></div>
+      <div class="gauge-target">${g.target}</div>
+    </div>`;
+  }).join('');
+}
+
+function updatePie(d){
+  const data=[d.charges,d.epargne,Math.max(d.resteVivre,0)];
+  const labels=['Charges','Épargne','Reste'];
+  if(!pieChart){
+    pieChart=new Chart(document.getElementById('pie'),{
+      type:'doughnut',
+      data:{labels,datasets:[{data,backgroundColor:PIE_COLORS,borderWidth:2,borderColor:'transparent',hoverOffset:4}]},
+      options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+fmt(ctx.parsed)}}}}
+    });
+    document.getElementById('pie-legend').innerHTML=labels.map((l,i)=>`<span class="pie-leg-item"><span class="dot-lg" style="background:${PIE_COLORS[i]}"></span>${l}</span>`).join('');
+  } else {
+    pieChart.data.datasets[0].data=data;
+    pieChart.update('none');
+  }
+}
+
+function updateBar(d){
+  const ep=d.epargne;
+  const data=MOIS.map(()=>ep);
+  if(!barChart){
+    barChart=new Chart(document.getElementById('bar'),{
+      type:'bar',
+      data:{labels:MOIS,datasets:[{label:'Épargne',data,backgroundColor:'#534AB7',borderRadius:4,borderSkipped:false}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{
+        x:{grid:{display:false},ticks:{font:{size:9},color:'#888',maxRotation:30}},
+        y:{grid:{color:'rgba(128,128,128,.15)'},ticks:{font:{size:9},color:'#888',callback:v=>v+'€'},beginAtZero:true}
+      }}
+    });
+  } else {
+    barChart.data.datasets[0].data=data;
+    barChart.update('none');
+  }
+}
+
+function update(){
+  const d=getValues();
+  document.getElementById('hero-sal').textContent=d.salaire.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+'€';
+  buildCards(d);
+  buildGauges(d);
+  updatePie(d);
+  updateBar(d);
+  buildEpargne();
+}
+
+buildChargesList();
+document.getElementById('salaire').addEventListener('input',update);
+document.getElementById('epargne').addEventListener('input',update);
+update();
+</script>
+</body>
+</html>
